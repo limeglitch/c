@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>PHOENIX | تقييم الخدمة</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #0b2c36, #123c47);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .card {
+      background: rgba(0,0,0,0.25);
+      border-radius: 16px;
+      padding: 28px 20px;
+    }
+
+    h1 {
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      opacity: 0.8;
+      margin-bottom: 20px;
+    }
+
+    .stars {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .star {
+      font-size: 40px;
+      cursor: pointer;
+      color: #555;
+      margin: 0 6px;
+    }
+
+    .star.active {
+      color: #ffb703;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      border: none;
+      background: #ff9d00;
+      color: #fff;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .done {
+      font-size: 14px;
+      opacity: 0.85;
+      margin-top: 15px;
+      display: none;
+    }
+  </style>
+
+  <!-- Firebase -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBIJrATxaT-fXgzDlzhUGA1f5SPvjVMn6k",
+      authDomain: "phoenix-recruitment.firebaseapp.com",
+      projectId: "phoenix-recruitment",
+      storageBucket: "phoenix-recruitment.firebasestorage.app",
+      messagingSenderId: "89646438180",
+      appId: "1:89646438180:web:2705e7ccef778d0bf645b1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let rating = 0;
+
+    window.selectStar = function (value) {
+      rating = value;
+      document.querySelectorAll(".star").forEach((s, i) => {
+        s.classList.toggle("active", i < value);
+      });
+    };
+
+    window.submitRating = async function () {
+      if (rating === 0) {
+        alert("من فضلك اختر تقييم");
+        return;
+      }
+
+      await addDoc(collection(db, "ratings"), {
+        rating,
+        createdAt: serverTimestamp()
+      });
+
+      document.getElementById("btn").style.display = "none";
+      document.getElementById("done").style.display = "block";
+    };
+  </script>
+</head>
+<body>
+
+  <div class="container">
+    <div class="card">
+
+      <h1>شكراً ليك</h1>
+      <div class="subtitle">قيّم تجربتك مع خدمة التوظيف</div>
+
+      <div class="stars">
+        <span class="star" onclick="selectStar(1)">★</span>
+        <span class="star" onclick="selectStar(2)">★</span>
+        <span class="star" onclick="selectStar(3)">★</span>
+        <span class="star" onclick="selectStar(4)">★</span>
+        <span class="star" onclick="selectStar(5)">★</span>
+      </div>
+
+      <button id="btn" onclick="submitRating()">إرسال التقييم</button>
+
+      <div id="done" class="done">
+        تم إرسال تقييمك بنجاح 🌟
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

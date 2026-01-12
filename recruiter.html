@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>PHOENIX | Recruiter</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body {
+      margin: 0;
+      background: #0b2c36;
+      color: #fff;
+      padding: 20px;
+    }
+    h1 { text-align: center; }
+
+    .alert {
+      background: #ff9d00;
+      color: #000;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+      display: none;
+      margin-top: 20px;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 14px;
+      width: 100%;
+      border-radius: 10px;
+      border: none;
+      background: #0b2c36;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+    import {
+      getFirestore, collection, query, where, onSnapshot,
+      runTransaction, serverTimestamp, doc
+    } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBIJrATxaT-fXgzDlzhUGA1f5SPvjVMn6k",
+      authDomain: "phoenix-recruitment.firebaseapp.com",
+      projectId: "phoenix-recruitment",
+      storageBucket: "phoenix-recruitment.firebasestorage.app",
+      messagingSenderId: "89646438180",
+      appId: "1:89646438180:web:2705e7ccef778d0bf645b1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const recruiterId = "recruiter_1"; // مؤقتًا (بعدها نخليه Login)
+
+    const alertBox = document.getElementById("alertBox");
+
+    // راقب لو في عملاء waiting
+    const q = query(
+      collection(db, "applicants"),
+      where("status", "==", "waiting")
+    );
+
+    onSnapshot(q, snap => {
+      if (!snap.empty) {
+        alertBox.style.display = "block";
+      } else {
+        alertBox.style.display = "none";
+      }
+    });
+
+    // قبول الشات
+    window.acceptChat = async () => {
+      const applicantsRef = collection(db, "applicants");
+      const chatsRef = collection(db, "chats");
+
+      await runTransaction(db, async (transaction) => {
+        const qSnap = await transaction.get(
+          query(applicantsRef, where("status", "==", "waiting"))
+        );
+
+        if (qSnap.empty) {
+          alert("العميل اتحجز قبل كده");
+          return;
+        }
+
+        const applicantDoc = qSnap.docs[0];
+        const applicantRef = applicantDoc.ref;
+
+        // إنشاء chat
+        const chatRef = doc(chatsRef);
+        transaction.set(chatRef, {
+          applicantId: applicantDoc.id,
+          recruiterId,
+          status: "active",
+          createdAt: serverTimestamp()
+        });
+
+        // ربط العميل بالشات
+        transaction.update(applicantRef, {
+          status: "in_chat",
+          assignedTo: recruiterId,
+          chatId: chatRef.id
+        });
+      });
+
+      alert("تم بدء الشات");
+    };
+  </script>
+</head>
+<body>
+
+<h1>Recruiter Dashboard</h1>
+
+<div id="alertBox" class="alert">
+  🔔 في عميل في انتظارك  
+  <button onclick="acceptChat()">ابدأ الشات الآن</button>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>PHOENIX | التقديم</title>
+
+  <!-- Mobile First -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+
+  <!-- Basic Mobile Style -->
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #0b2c36, #123c47);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+    }
+
+    .card {
+      background: rgba(0,0,0,0.25);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 6px;
+      letter-spacing: 2px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 14px;
+      opacity: 0.8;
+      margin-bottom: 20px;
+    }
+
+    input, select, textarea, button {
+      width: 100%;
+      margin-bottom: 12px;
+      padding: 14px;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      font-size: 15px;
+    }
+
+    input, select, textarea {
+      background: #fff;
+      color: #000;
+    }
+
+    textarea {
+      resize: none;
+    }
+
+    button {
+      background: #ff9d00;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      opacity: 0.7;
+      margin-top: 10px;
+    }
+  </style>
+
+  <!-- Firebase -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBIJrATxaT-fXgzDlzhUGA1f5SPvjVMn6k",
+      authDomain: "phoenix-recruitment.firebaseapp.com",
+      projectId: "phoenix-recruitment",
+      storageBucket: "phoenix-recruitment.firebasestorage.app",
+      messagingSenderId: "89646438180",
+      appId: "1:89646438180:web:2705e7ccef778d0bf645b1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    window.submitForm = async function () {
+      const name = document.getElementById("name").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const age = document.getElementById("age").value;
+      const location = document.getElementById("location").value.trim();
+      const type = document.getElementById("type").value;
+      const message = document.getElementById("message").value.trim();
+
+      if (!name || !phone || !age || !location || !type) {
+        alert("من فضلك كمل كل البيانات");
+        return;
+      }
+
+      await addDoc(collection(db, "applicants"), {
+        name,
+        phone,
+        age,
+        location,
+        type,
+        message,
+        status: "waiting",
+        assignedTo: null,
+        createdAt: serverTimestamp()
+      });
+
+      window.location.href = "waiting.html";
+    }
+  </script>
+</head>
+<body>
+
+  <div class="container">
+    <div class="card">
+
+      <h1>PHOENIX</h1>
+      <div class="subtitle">بوابة التقديم على الوظائف</div>
+
+      <input id="name" type="text" placeholder="الاسم بالكامل">
+      <input id="phone" type="tel" placeholder="رقم الموبايل">
+      <input id="age" type="number" placeholder="السن">
+      <input id="location" type="text" placeholder="المحافظة / المدينة">
+
+      <select id="type">
+        <option value="">نوع الطلب</option>
+        <option value="job">التقديم على وظيفة</option>
+        <option value="complaint">شكوى / استفسار</option>
+      </select>
+
+      <textarea id="message" rows="3" placeholder="ملاحظات (اختياري)"></textarea>
+
+      <button onclick="submitForm()">إرسال الطلب</button>
+
+      <div class="footer">
+        سيتم التواصل معك في أقرب وقت
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

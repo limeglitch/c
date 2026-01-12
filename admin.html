@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>PHOENIX | Admin Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+
+    body {
+      margin: 0;
+      background: #0b2c36;
+      color: #fff;
+      padding: 20px;
+    }
+
+    h1 { text-align: center; margin-bottom: 20px; }
+
+    .section {
+      background: rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    h2 { margin-bottom: 10px; font-size: 18px; }
+
+    input, select, button {
+      padding: 10px;
+      margin: 5px 0;
+      border-radius: 8px;
+      border: none;
+      width: 100%;
+    }
+
+    button {
+      background: #ff9d00;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 8px;
+      text-align: center;
+    }
+
+    th {
+      background: rgba(0,0,0,0.3);
+    }
+
+    .btn-small {
+      padding: 6px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+  </style>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, getDocs,
+      updateDoc, doc
+    } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBIJrATxaT-fXgzDlzhUGA1f5SPvjVMn6k",
+      authDomain: "phoenix-recruitment.firebaseapp.com",
+      projectId: "phoenix-recruitment",
+      storageBucket: "phoenix-recruitment.firebasestorage.app",
+      messagingSenderId: "89646438180",
+      appId: "1:89646438180:web:2705e7ccef778d0bf645b1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // إضافة مستخدم
+    window.addUser = async () => {
+      const name = nameInput.value.trim();
+      const username = userInput.value.trim();
+      const password = passInput.value.trim();
+      const role = roleSelect.value;
+
+      if (!name || !username || !password) {
+        alert("كمل البيانات");
+        return;
+      }
+
+      await addDoc(collection(db, "users"), {
+        name,
+        username,
+        password,
+        role,
+        active: true
+      });
+
+      alert("تم إضافة المستخدم");
+      nameInput.value = userInput.value = passInput.value = "";
+      loadUsers();
+    };
+
+    // تحميل المستخدمين
+    async function loadUsers() {
+      usersTable.innerHTML = "";
+      const snap = await getDocs(collection(db, "users"));
+
+      snap.forEach(d => {
+        const u = d.data();
+        usersTable.innerHTML += `
+          <tr>
+            <td>${u.name}</td>
+            <td>${u.username}</td>
+            <td>${u.role}</td>
+            <td>${u.active}</td>
+            <td>
+              <button class="btn-small" onclick="toggleUser('${d.id}', ${u.active})">
+                ${u.active ? "قفل" : "فتح"}
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    window.toggleUser = async (id, status) => {
+      await updateDoc(doc(db, "users", id), { active: !status });
+      loadUsers();
+    };
+
+    // تحميل المتقدمين
+    async function loadApplicants() {
+      appsTable.innerHTML = "";
+      const snap = await getDocs(collection(db, "applicants"));
+
+      snap.forEach(d => {
+        const a = d.data();
+        appsTable.innerHTML += `
+          <tr>
+            <td>${a.name}</td>
+            <td>${a.phone}</td>
+            <td>${a.status}</td>
+            <td>${a.assignedTo || "-"}</td>
+          </tr>
+        `;
+      });
+    }
+
+    loadUsers();
+    loadApplicants();
+  </script>
+</head>
+<body>
+
+<h1>Admin Dashboard</h1>
+
+<div class="section">
+  <h2>➕ إضافة مستخدم</h2>
+  <input id="nameInput" placeholder="الاسم">
+  <input id="userInput" placeholder="Username">
+  <input id="passInput" placeholder="Password">
+  <select id="roleSelect">
+    <option value="admin">Admin</option>
+    <option value="recruiter">Recruiter</option>
+  </select>
+  <button onclick="addUser()">إضافة</button>
+</div>
+
+<div class="section">
+  <h2>👥 المستخدمين</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>الاسم</th>
+        <th>Username</th>
+        <th>الدور</th>
+        <th>الحالة</th>
+        <th>تحكم</th>
+      </tr>
+    </thead>
+    <tbody id="usersTable"></tbody>
+  </table>
+</div>
+
+<div class="section">
+  <h2>📄 المتقدمين</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>الاسم</th>
+        <th>الموبايل</th>
+        <th>الحالة</th>
+        <th>Assigned</th>
+      </tr>
+    </thead>
+    <tbody id="appsTable"></tbody>
+  </table>
+</div>
+
+</body>
+</html>
